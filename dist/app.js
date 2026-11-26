@@ -596,6 +596,15 @@ function selectAnswer(input) {
 $('exercise').addEventListener('focusin', event => {
   if (event.target.matches('input.answer')) selectAnswer(event.target);
 });
+$('exercise').addEventListener('input', event => {
+  if (event.target.matches('input.answer')) setAnswerInvalid(false);
+});
+function setAnswerInvalid(invalid) {
+  $('exercise').querySelectorAll('input.answer').forEach(input => {
+    if (invalid) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  });
+}
 keypad.addEventListener('click', event => {
   const button = event.target.closest('[data-key]');
   if (!button || solved || !activeAnswer) return;
@@ -605,14 +614,17 @@ keypad.addEventListener('click', event => {
     if (previous) input = previous;
   }
   input.focus({preventScroll: true});
+  const previousValue = input.value;
   if (button.dataset.key === 'erase') {
     input.value = input.value.slice(0, -1);
   } else if (mode === 'add') {
     input.value = button.dataset.key;
-    input.dispatchEvent(new Event('input', {bubbles: true}));
   } else if (input.value.length < input.maxLength) {
     input.value += button.dataset.key;
     if (mode === 'fraction' && input.id === 'numerator') $('denominator').focus({preventScroll: true});
+  }
+  if (input.value !== previousValue || (mode === 'add' && button.dataset.key !== 'erase')) {
+    input.dispatchEvent(new Event('input', {bubbles: true}));
   }
 });
 function renderExercise(){
@@ -675,10 +687,12 @@ $('form').onsubmit = async event => {
   const attempt = { mode, table:a, question, answer:submitted, expected, correct };
   if (!correct) {
     learning.record(attempt);
-    return feedback('Vamos tentar de novo? Você consegue 💛');
+    setAnswerInvalid(true);
+    return feedback('Vamos tentar de novo? 💛');
   }
 
   // Block repeat submissions while this answer is being saved.
+  setAnswerInvalid(false);
   solved = rewardPending = true;
   renderModes();
   const reward = await updateProgress(state => {
@@ -844,10 +858,11 @@ function hasUnseenCollections() {
 function renderWardrobeProgress() {
   const ids = wardrobeIds();
   const ownedCount = ids.filter(id => pieceState(id) === 'owned').length;
-  $('count').textContent = `${ownedCount}/${ids.length}`;
+  $('count').textContent = String(ownedCount);
   const hasNews = hasUnseenCollections();
   $('closetNews').hidden = !hasNews;
-  $('closet').setAttribute('aria-label', `Guarda-roupa · ${ownedCount} de ${ids.length} peças adquiridas${hasNews ? ' · Novidades' : ''}`);
+  const ownedLabel = ownedCount === 1 ? 'peça adquirida' : 'peças adquiridas';
+  $('closet').setAttribute('aria-label', `Guarda-roupa · ${ownedCount} ${ownedLabel}${hasNews ? ' · Novidades' : ''}`);
 }
 
 async function markCollectionsViewed(category = closetCategory) {
@@ -889,15 +904,13 @@ function renderClosetItems({ preserveScroll = false } = {}) {
   const scrollTop = preserveScroll ? closetItems.scrollTop : 0;
   const worn = currentOutfit();
   const order = { owned:0, discovered:1, undiscovered:2 };
-  const ids = wardrobeIds();
-  const items = ids.filter(id => closetCategory === 'all' || (closetCategory === 'new' ? isNewCollectionPiece(id) : catalog.get(id).category === closetCategory))
+  const items = wardrobeIds()
+    .filter(id => testOutfit !== null || pieceState(id) !== 'undiscovered')
+    .filter(id => closetCategory === 'all' || (closetCategory === 'new' ? isNewCollectionPiece(id) : catalog.get(id).category === closetCategory))
     .sort((a,b) => order[pieceState(a)] - order[pieceState(b)] || a - b);
   closetItems.innerHTML = items.length ? `<div class="closet-grid">${items.map(id => {
     const state = pieceState(id);
     const selected = worn[slotFor(id)] === id;
-    if (testOutfit === null && state === 'undiscovered') {
-      return '<div class="outfit-card locked"><span class="piece-preview mystery-piece" role="img" aria-label="Peça surpresa">?</span></div>';
-    }
     const name = outfitName(id);
     const preview = `${pieceHTML(id)}<span class="closet-piece-name">${name}</span>`;
     if (testOutfit === null && state === 'discovered') {

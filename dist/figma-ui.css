@@ -77,6 +77,7 @@ main .layout { grid-template-columns: minmax(0, 2.05fr) minmax(310px, .93fr); ga
 }
 .exercise-main .equation input { width: clamp(85px, 10vw, 111px); min-height: clamp(78px, 9vw, 102px); }
 .answer.answer-active { outline: 3px solid #ffe28b; outline-offset: 2px; }
+.answer.answer-active[aria-invalid="true"] { outline-color: #F36C6D; }
 .sumboard { margin: 4px auto; }
 .sumboard input { border: 3px dashed var(--f-pink); border-radius: 15px; background: #fffafa; }
 .carry { border: 2px solid #d8a24b; border-radius: 14px; background: #fff0a4; color: var(--f-ink); box-shadow: 0 3px 0 rgba(202,145,58,.2); }
@@ -98,7 +99,7 @@ main .layout { grid-template-columns: minmax(0, 2.05fr) minmax(310px, .93fr); ga
 .help-dot { width: 22px; height: 22px; border: 1.5px solid #a4ba58; background:#e6edc8; }
 .help-dot.filled { border-color:#db3769; background:#f35e8a; }
 .help-meter-label { font-size: 23px; }
-#feedback { min-height: 20px; margin: 6px 0 0; }
+#feedback { min-height: 20px; margin: 6px 0 0; font-size: 14px; }
 
 /* Fitting room: only its UI container changes; the doll and all item images stay intact. */
 .layout .wardrobe { padding: 14px; }
@@ -121,6 +122,7 @@ main .layout { grid-template-columns: minmax(0, 2.05fr) minmax(310px, .93fr); ga
 .dialog-top h2::before { flex:none; width:48px; height:48px; }
 .modal[data-view="settings"] .dialog-top h2::before { content:""; background:url("assets/figma-gear.png") center / contain no-repeat; }
 .modal[data-view="report"] .dialog-top h2::before { content:""; background:url("assets/figma-icons/bars.png") center / contain no-repeat; }
+.modal[data-view="help"] .dialog-top h2 { font-size:clamp(22px,3.6vw,42px); line-height:1.15; }
 .modal[data-view="help"] .dialog-top h2::before { content:""; background:url("assets/figma-bulb.png") center / contain no-repeat; }
 .modal[data-view="help-empty"] .dialog-top h2::before { content:""; background:url("assets/figma-bulb.png") center / contain no-repeat; }
 .modal[data-view="game-help"] .dialog { width:min(645px,96vw); }
